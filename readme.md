@@ -12,6 +12,8 @@
 
 * **Dataset Referensi Riset (Zenodo):** [Household Waste Sorting Observation Dataset — Bogor (Zenodo Record 10889452)](https://zenodo.org/records/10889452)
 
+* **Referensi Jurnal:** [GDrive](https://drive.google.com/drive/folders/10IHTNErkWDh4KRXGecd5n-evmNau6_Pp?usp=drive_link)
+
 ## ✨ Fitur Utama MVP (5 Menu Navigasi)
 
 1. **Home (Dashboard & Jadwal Pilah)**
