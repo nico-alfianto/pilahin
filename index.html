@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PILAHIN — Make Every Waste Count!</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons & Chart.js -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: '#173D2C',
+            eco: '#4E9B69',
+            lime: '#C6F36B',
+            cream: '#F5F4EA',
+            charcoal: '#27332D'
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            body: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: #F5F4EA;
+      color: #27332D;
+      font-family: 'Inter', sans-serif;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .pilahin-card {
+      background: #FFFFFF;
+      border: 1px solid #e2e4d7;
+      border-radius: 20px;
+      box-shadow: 0 6px 24px -10px rgba(23, 61, 44, 0.08);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .pilahin-card-interactive:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -10px rgba(23, 61, 44, 0.14);
+      border-color: #4E9B69;
+    }
+
+    .btn-primary {
+      background-color: #4E9B69;
+      color: #FFFFFF;
+      border-radius: 14px;
+      font-weight: 700;
+      transition: background-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: #3e8356;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-forest {
+      background-color: #173D2C;
+      color: #FFFFFF;
+      border-radius: 14px;
+      font-weight: 700;
+      transition: background-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn-forest:hover {
+      background-color: #1f503a;
+    }
+
+    .btn-lime {
+      background-color: #C6F36B;
+      color: #173D2C;
+      border-radius: 14px;
+      font-weight: 800;
+      transition: filter 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn-lime:hover {
+      filter: brightness(0.96);
+    }
+
+    .nav-desktop-active {
+      background-color: #173D2C;
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px -6px rgba(23, 61, 44, 0.35);
+    }
+
+    .nav-mobile-active {
+      color: #173D2C;
+      background-color: #e9fabc;
+      font-weight: 700;
+    }
+
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 220px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast-banner" class="hidden fixed top-4 right-4 z-[70] max-w-sm w-[calc(100%-2rem)] bg-[#173D2C] text-white px-4 py-3 rounded-2xl shadow-xl border border-[#4E9B69]/40 flex items-center gap-3">
+    <span class="w-2.5 h-2.5 rounded-full bg-[#C6F36B] shrink-0"></span>
+    <p id="toast-message" class="text-xs sm:text-sm font-medium leading-snug flex-1"></p>
+    <button type="button" onclick="hideToast()" class="text-white/70 hover:text-white text-xs font-bold px-1.5">✕</button>
+  </div>
+
+  <!-- Modal Panduan Cara Penggunaan -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-[60] bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-[#e2e4d7] space-y-5 my-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#e9fabc] text-[#173D2C]">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Panduan Lengkap MVP
+          </span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-[#173D2C] mt-1.5">Cara Menggunakan Aplikasi PILAHIN</h2>
+          <p class="text-xs text-[#55655d]">Prototipe siap coba tanpa wajib login — semua progres tersimpan lokal di browser.</p>
+        </div>
+        <button type="button" onclick="closeGuideModal()" class="w-9 h-9 rounded-xl bg-[#F5F4EA] hover:bg-[#e7e6d8] flex items-center justify-center text-[#173D2C] font-bold shrink-0">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-3.5 rounded-2xl bg-[#F5F4EA] border border-[#e2e4d7] space-y-1">
+          <div class="font-extrabold text-[#173D2C]">1. Home — Dashboard &amp; Jadwal</div>
+          <p class="text-[#55655d] leading-relaxed">Pantau XP, level, streak, tantangan harian, jadwal buang/pilah sampah &amp; pengingat, serta tanggal Eco Dunia.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-[#F5F4EA] border border-[#e2e4d7] space-y-1">
+          <div class="font-extrabold text-[#173D2C]">2. Scan — Identifikasi &amp; Daur Ulang</div>
+          <p class="text-[#55655d] leading-relaxed">Unggah/ambil foto atau pilih sampel objek, cek status <strong>Bisa Daur Ulang / Guna Ulang / Residu</strong>, lalu konfirmasi aksi untuk dapat XP &amp; Eco Points.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-[#F5F4EA] border border-[#e2e4d7] space-y-1">
+          <div class="font-extrabold text-[#173D2C]">3. Challenge — Misi &amp; Tukar Poin</div>
+          <p class="text-[#55655d] leading-relaxed">Selesaikan misi harian, mingguan, dan komunitas untuk menambah XP &amp; Eco Points, lalu tukarkan poin ke reward sesuai batas minimum.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-[#F5F4EA] border border-[#e2e4d7] space-y-1">
+          <div class="font-extrabold text-[#173D2C]">4. Community &amp; Profile — Aksi &amp; Peta</div>
+          <p class="text-[#55655d] leading-relaxed">Ikuti feed, berita &amp; kampanye komunitas, lihat peta titik recycle/TPS 3R terdekat, serta edit profil &amp; insight kebiasaanmu.</p>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-[#e6f4ec]/70 border border-[#4E9B69]/30 text-[11px] text-[#27332D] leading-relaxed">
+        <strong class="text-[#173D2C]">Catatan Transparansi Data (Untuk Juri):</strong> Prototipe web ini memisahkan <strong>(1) Data Riset Empiris Bogor (n = 9.543 observasi)</strong> sebagai dasar aturan rekomendasi perilaku, dan <strong>(2) Data Simulasi Aktivitas Pengguna (localStorage)</strong> untuk menguji alur Scan, Challenge, dan penukaran poin di GitHub Pages.
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#eef0e6]">
+        <span class="text-[11px] text-[#55655d]">Tips: Klik tombol <strong>Scan</strong> kapan saja untuk mencoba simulasi identifikasi sampah.</span>
+        <button type="button" onclick="closeGuideModal()" class="btn-primary px-4 py-2.5 text-xs">Mengerti, Mulai Eksplorasi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Akun & Login Google -->
+  <div id="account-modal" class="hidden fixed inset-0 z-[60] bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-[#e2e4d7] space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-[#173D2C]">Akun &amp; Integrasi Google</h2>
+          <p class="text-xs text-[#55655d]">Prototipe dapat langsung dipakai tanpa login, atau sesuaikan profil akun.</p>
+        </div>
+        <button type="button" onclick="closeAccountModal()" class="w-8 h-8 rounded-xl bg-[#F5F4EA] text-[#173D2C] font-bold">✕</button>
+      </div>
+
+      <div id="google-gsi-container" class="min-h-[40px] flex items-center justify-center"></div>
+
+      <button type="button" onclick="signInWithGoogleDemo()" class="w-full py-2.5 px-4 rounded-2xl border border-[#d6dac9] bg-white hover:bg-[#F5F4EA] text-[#173D2C] font-bold text-xs flex items-center justify-center gap-2.5 transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.27v3.1C3.25 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.27C.46 8.23 0 10.06 0 12s.46 3.77 1.27 5.38l4.01-3.1z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.7 1.27 6.62l4.01 3.1c.95-2.85 3.6-4.97 6.72-4.97z"/>
+        </svg>
+        Lanjutkan dengan Google (Eco Hero)
+      </button>
+
+      <form onsubmit="handleQuickAccountSave(event)" class="space-y-3 pt-2 border-t border-[#eef0e6]">
+        <div>
+          <label class="block text-[11px] font-bold text-[#173D2C] mb-1">Nama Tampilan</label>
+          <input id="quick-name-input" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-[#d6dac9] text-xs focus:outline-none focus:border-[#4E9B69]" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-[#173D2C] mb-1">Email (Opsional)</label>
+          <input id="quick-email-input" type="email" placeholder="ecohero@pilahin.id" class="w-full px-3.5 py-2 rounded-xl border border-[#d6dac9] text-xs focus:outline-none focus:border-[#4E9B69]" />
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="continueAsGuest()" class="px-3.5 py-2 rounded-xl bg-[#F5F4EA] text-[#173D2C] text-xs font-bold">Mode Tamu</button>
+          <button type="submit" class="btn-primary px-4 py-2 text-xs">Simpan Akun</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Top Header Bar -->
+  <header class="sticky top-0 z-40 bg-[#173D2C] text-white border-b border-white/10">
+    <div class="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left min-w-0">
+        <span class="w-9 h-9 rounded-2xl bg-[#C6F36B] text-[#173D2C] flex items-center justify-center font-extrabold shrink-0">
+          <i data-lucide="recycle" class="w-5 h-5"></i>
+        </span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-white">PILAHIN</span>
+            <span class="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#4E9B69]/35 text-[#C6F36B]">ECO FEST</span>
+          </div>
+          <p class="text-[10px] text-white/75 truncate">Make Every Waste Count!</p>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation (5 Menus) -->
+      <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-1.5 bg-white/10 p-1.5 rounded-2xl">
+        <button type="button" data-nav="home" onclick="navigateTo('home')" class="desktop-nav-btn px-3.5 py-2 rounded-xl text-xs font-bold text-white/85 hover:text-white flex items-center gap-1.5 transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Home
+        </button>
+        <button type="button" data-nav="scan" onclick="navigateTo('scan')" class="desktop-nav-btn px-3.5 py-2 rounded-xl text-xs font-bold text-white/85 hover:text-white flex items-center gap-1.5 transition">
+          <i data-lucide="scan-line" class="w-4 h-4"></i> Scan
+        </button>
+        <button type="button" data-nav="challenge" onclick="navigateTo('challenge')" class="desktop-nav-btn px-3.5 py-2 rounded-xl text-xs font-bold text-white/85 hover:text-white flex items-center gap-1.5 transition">
+          <i data-lucide="trophy" class="w-4 h-4"></i> Challenge
+        </button>
+        <button type="button" data-nav="community" onclick="navigateTo('community')" class="desktop-nav-btn px-3.5 py-2 rounded-xl text-xs font-bold text-white/85 hover:text-white flex items-center gap-1.5 transition">
+          <i data-lucide="users" class="w-4 h-4"></i> Community
+        </button>
+        <button type="button" data-nav="profile" onclick="navigateTo('profile')" class="desktop-nav-btn px-3.5 py-2 rounded-xl text-xs font-bold text-white/85 hover:text-white flex items-center gap-1.5 transition">
+          <i data-lucide="user-circle" class="w-4 h-4"></i> Profile
+        </button>
+      </nav>
+
+      <!-- Right Utility Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" onclick="openGuideModal()" class="h-9 px-2.5 sm:px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5 transition" title="Cara Penggunaan">
+          <i data-lucide="help-circle" class="w-4 h-4 text-[#C6F36B]"></i>
+          <span class="hidden sm:inline">Cara Pakai</span>
+        </button>
+
+        <div class="relative">
+          <button type="button" onclick="toggleNotifPanel()" class="relative w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition" aria-label="Pemberitahuan">
+            <i data-lucide="bell" class="w-4 h-4 text-white"></i>
+            <span id="notif-badge" class="hidden -top-1 -right-1 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-[#C6F36B] text-[#173D2C] text-[10px] font-extrabold flex items-center justify-center">0</span>
+          </button>
+
+          <!-- Notification Dropdown -->
+          <div id="notif-panel" class="hidden fixed sm:absolute right-3 sm:right-0 top-16 sm:top-11 z-50 w-[calc(100vw-1.5rem)] sm:w-80 bg-white text-[#27332D] rounded-2xl shadow-2xl border border-[#e2e4d7] p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-[#eef0e6] pb-2">
+              <span class="text-xs font-extrabold text-[#173D2C]">Pemberitahuan &amp; Hari Eco</span>
+              <button type="button" onclick="markAllNotifsRead()" class="text-[11px] font-bold text-[#4E9B69] hover:underline">Tandai dibaca</button>
+            </div>
+            <div id="notif-list" class="max-h-64 overflow-y-auto space-y-2"></div>
+          </div>
+        </div>
+
+        <button type="button" onclick="openAccountModal()" class="h-9 px-2.5 sm:px-3 rounded-xl bg-[#C6F36B] text-[#173D2C] text-xs font-extrabold flex items-center gap-1.5 hover:brightness-95 transition">
+          <span id="header-avatar-badge" class="w-5 h-5 rounded-full bg-[#173D2C] text-[#C6F36B] text-[10px] font-extrabold flex items-center justify-center">EH</span>
+          <span id="header-user-name" class="hidden md:inline max-w-[100px] truncate">Eco Hero</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 w-full max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-6">
+
+    <!-- ==================== 1. HOME DASHBOARD ==================== -->
+    <section id="view-home" class="page-view space-y-6">
+      <!-- Hero & Quick Profile Progress -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 pilahin-card p-5 sm:p-6 bg-gradient-to-br from-[#173D2C] via-[#1b4733] to-[#295f46] text-white flex flex-col justify-between gap-5">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="space-y-1.5 min-w-0">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#C6F36B] text-[11px] font-bold">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span id="home-greeting">Halo, Eco Hero! 👋</span>
+              </div>
+              <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold leading-tight">
+                Small Actions. <span class="text-[#C6F36B]">Bigger Impact.</span>
+              </h1>
+              <p class="text-xs sm:text-sm text-white/80 max-w-xl leading-relaxed">
+                Pilah sampah lebih cerdas, cek kelayakan daur ulang, ikuti tantangan komunitas, dan tukarkan poinmu.
+              </p>
+            </div>
+            <button type="button" onclick="navigateTo('scan')" class="btn-lime px-4 py-3 text-xs sm:text-sm flex items-center justify-center gap-2 shrink-0 shadow-lg">
+              <i data-lucide="camera" class="w-4 h-4"></i>
+              <span>Scan Waste</span>
+            </button>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+            <div class="rounded-2xl bg-white/10 p-3 border border-white/10">
+              <div class="text-[11px] text-white/75">Total XP</div>
+              <div id="stat-xp" class="text-lg sm:text-xl font-extrabold text-[#C6F36B] mt-0.5">1.250 XP</div>
+              <div id="stat-level-sub" class="text-[10px] text-white/70 mt-0.5">Level 4 · Eco Guardian</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 p-3 border border-white/10">
+              <div class="text-[11px] text-white/75">Eco Points (EP)</div>
+              <div id="stat-ep" class="text-lg sm:text-xl font-extrabold text-white mt-0.5">650 EP</div>
+              <div class="text-[10px] text-[#C6F36B] mt-0.5">Bisa ditukar reward</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 p-3 border border-white/10">
+              <div class="text-[11px] text-white/75">Total Scan</div>
+              <div id="stat-scans" class="text-lg sm:text-xl font-extrabold text-white mt-0.5">24</div>
+              <div class="text-[10px] text-white/70 mt-0.5">Objek teridentifikasi</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 p-3 border border-white/10">
+              <div class="text-[11px] text-white/75">Daily Streak</div>
+              <div id="stat-streak" class="text-lg sm:text-xl font-extrabold text-[#C6F36B] mt-0.5">7 hari</div>
+              <div class="text-[10px] text-white/70 mt-0.5">Konsisten memilah</div>
+            </div>
+          </div>
+
+          <!-- Level Progress Bar -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span id="level-progress-label" class="font-semibold text-white/90">Progress ke Level 5</span>
+              <span id="level-progress-pct" class="font-extrabold text-[#C6F36B]">63%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-white/15 overflow-hidden">
+              <div id="level-progress-bar" class="h-full rounded-full bg-[#C6F36B] transition-all duration-300" style="width: 63%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Today's Challenge & Eco Calendar -->
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          <div class="pilahin-card p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#173D2C]">
+                <i data-lucide="flame" class="w-4 h-4 text-[#4E9B69]"></i> Today's Challenge
+              </span>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#e9fabc] text-[#173D2C]">+50 XP · +40 EP</span>
+            </div>
+            <div>
+              <h2 class="text-base font-extrabold text-[#173D2C]">Bawa Tumbler Sendiri</h2>
+              <p class="text-xs text-[#55655d] mt-1 leading-relaxed">
+                Kurangi penggunaan botol plastik sekali pakai hari ini, lalu konfirmasi aksi untuk klaim poin.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" id="home-daily-btn" onclick="completeChallenge('ch-daily-1')" class="btn-primary px-4 py-2.5 text-xs flex items-center gap-1.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i> Konfirmasi Selesai
+              </button>
+              <button type="button" onclick="navigateTo('challenge')" class="px-3.5 py-2.5 rounded-xl bg-[#F5F4EA] hover:bg-[#e7e6d8] text-[#173D2C] text-xs font-bold transition">
+                Lihat Semua Tantangan
+              </button>
+            </div>
+          </div>
+
+          <div class="pilahin-card p-5 space-y-3 flex-1">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-extrabold text-[#173D2C] flex items-center gap-1.5">
+                <i data-lucide="calendar-heart" class="w-4 h-4 text-[#4E9B69]"></i> Tanggal Eco Dunia &amp; Aktivitas
+              </h2>
+              <span class="text-[11px] font-bold text-[#4E9B69]">Kalender Aksi</span>
+            </div>
+            <div id="eco-calendar-list" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jadwal Buang & Pencatatan Kegiatan Pilah + Peta Recycle/Reduce -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Pencatatan & Jadwal Pilah / Recycle -->
+        <div class="lg:col-span-6 pilahin-card p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-[#173D2C]">Jadwal &amp; Catatan Kegiatan Pilah / Recycle</h2>
+              <p class="text-xs text-[#55655d]">Catat jadwal buang sampah terpilah, setor daur ulang, atau pengingat rutinitas.</p>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#e6f4ec] text-[#173D2C]">Pengingat Aktif</span>
+          </div>
+
+          <form onsubmit="addScheduleLog(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-[#F5F4EA] p-3 rounded-2xl border border-[#e2e4d7]">
+            <input id="sched-title" type="text" required placeholder="Contoh: Setor botol PET & kardus" class="sm:col-span-5 px-3 py-2 rounded-xl bg-white border border-[#d6dac9] text-xs focus:outline-none focus:border-[#4E9B69]" />
+            <select id="sched-type" class="sm:col-span-3 px-2.5 py-2 rounded-xl bg-white border border-[#d6dac9] text-xs font-semibold text-[#173D2C]">
+              <option value="Pilah Rutin">Pilah Rutin</option>
+              <option value="Recycle">Recycle</option>
+              <option value="Reduce / Reuse">Reduce / Reuse</option>
+              <option value="Jadwal Buang">Jadwal Buang</option>
+            </select>
+            <input id="sched-time" type="text" value="Besok · 07.30 WIB" class="sm:col-span-4 px-2.5 py-2 rounded-xl bg-white border border-[#d6dac9] text-xs focus:outline-none focus:border-[#4E9B69]" />
+            <button type="submit" class="sm:col-span-12 btn-forest py-2 px-3 text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-[#C6F36B]"></i> Tambah Jadwal &amp; Pengingat
+            </button>
+          </form>
+
+          <div id="schedule-log-list" class="space-y-2 max-h-60 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <!-- Peta & Lokasi Tempat Recycle / Reduce Terdekat -->
+        <div class="lg:col-span-6 pilahin-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-[#173D2C]">Peta Lokasi Recycle &amp; Reduce Terdekat</h2>
+              <p class="text-xs text-[#55655d]">Titik pengumpulan terpilah, bank sampah &amp; TPS 3R sekitar Ciomas – Bogor.</p>
+            </div>
+            <span id="selected-spot-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#e9fabc] text-[#173D2C]">Titik Terpilih</span>
+          </div>
+
+          <!-- Interactive Mini Map Canvas -->
+          <div class="rounded-2xl overflow-hidden border border-[#d6dac9] bg-[#e9f3ec] relative">
+            <svg id="recycle-mini-map" viewBox="0 0 600 220" class="w-full h-44 sm:h-48 block" role="img" aria-label="Peta interaktif titik recycle dan reduce">
+              <rect width="600" height="220" fill="#e7f2ea" />
+              <!-- Roads / Blocks -->
+              <path d="M0 68 H600 M0 152 H600 M150 0 V220 M380 0 V220" stroke="#ffffff" stroke-width="8" />
+              <path d="M0 68 H600 M0 152 H600 M150 0 V220 M380 0 V220" stroke="#cbd9cf" stroke-width="2" stroke-dasharray="6 4" />
+              <rect x="30" y="20" width="95" height="34" rx="8" fill="#d3e6d9" />
+              <text x="77" y="41" text-anchor="middle" fill="#173D2C" font-size="10" font-weight="700">Area Ciomas</text>
+              <rect x="425" y="18" width="140" height="34" rx="8" fill="#d3e6d9" />
+              <text x="495" y="39" text-anchor="middle" fill="#173D2C" font-size="10" font-weight="700">Kota Bogor</text>
+
+              <!-- User Marker -->
+              <g transform="translate(275, 110)">
+                <circle r="14" fill="#4E9B69" fill-opacity="0.22" />
+                <circle r="6" fill="#173D2C" stroke="#ffffff" stroke-width="2" />
+                <text x="0" y="20" text-anchor="middle" fill="#173D2C" font-size="10" font-weight="800">Lokasi Kamu</text>
+              </g>
+
+              <!-- Spot Pins (populated/styled via JS) -->
+              <g id="map-spot-pins"></g>
+            </svg>
+          </div>
+
+          <div id="recycle-spots-list" class="space-y-2 max-h-48 overflow-y-auto pr-0.5"></div>
+        </div>
+      </div>
+
+      <!-- Rekomendasi & Community Highlight -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="pilahin-card p-5 space-y-2.5">
+          <div class="text-xs font-extrabold text-[#4E9B69] uppercase tracking-wide">Rekomendasi Hari Ini</div>
+          <h3 id="home-reco-title" class="text-base font-extrabold text-[#173D2C]">Pisahkan Botol PET Bersih &amp; Wadah Organik</h3>
+          <p id="home-reco-desc" class="text-xs text-[#55655d] leading-relaxed">
+            Bilas sisa minuman sebelum menaruh botol plastik ke wadah anorganik agar tidak mengotori material daur ulang lain.
+          </p>
+        </div>
+        <div class="pilahin-card p-5 space-y-2.5">
+          <div class="text-xs font-extrabold text-[#4E9B69] uppercase tracking-wide">Community Highlight</div>
+          <h3 class="text-base font-extrabold text-[#173D2C]">Aksi Pilah Serentak &amp; Eco Fest 2026</h3>
+          <p class="text-xs text-[#55655d] leading-relaxed">
+            Bergabunglah bersama anggota komunitas untuk mengurangi kemasan sekali pakai dan mencatat aksi pilah harianmu.
+          </p>
+          <button type="button" onclick="navigateTo('community')" class="text-xs font-extrabold text-[#173D2C] hover:underline inline-flex items-center gap-1">
+            Buka Halaman Community <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Catatan Sumber Data & Metodologi Untuk Juri -->
+      <div class="pilahin-card p-4 sm:p-5 bg-[#F5F4EA] border border-[#d6dac9] space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-[#173D2C] flex items-center gap-1.5">
+            <i data-lucide="info" class="w-4 h-4 text-[#4E9B69]"></i> Catatan Sumber Data &amp; Metodologi Prototipe (Untuk Juri)
+          </span>
+          <button type="button" onclick="navigateTo('profile')" class="text-[11px] font-bold text-[#4E9B69] hover:underline">
+            Lihat Detail Benchmark Riset →
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px] text-[#27332D]">
+          <div class="p-3 rounded-xl bg-white border border-[#e2e4d7]">
+            <strong class="text-[#173D2C] block mb-0.5">1. Dataset Riset Bogor (Zenodo)</strong>
+            Observasi lapangan rumah tangga Bogor (<em>n</em> = 9.543) diolah di Python/<code>.ipynb</code> sebagai dasar aturan rekomendasi perilaku (bukan data user app).
+          </div>
+          <div class="p-3 rounded-xl bg-white border border-[#e2e4d7]">
+            <strong class="text-[#173D2C] block mb-0.5">2. Simulasi Aktivitas &amp; AI MVP</strong>
+            XP, Eco Points, hasil Scan foto, dan riwayat tantangan adalah simulasi interaktif berbasis <code>localStorage</code> untuk pengujian UX di GitHub Pages.
+          </div>
+          <div class="p-3 rounded-xl bg-white border border-[#e2e4d7]">
+            <strong class="text-[#173D2C] block mb-0.5">3. Lokasi &amp; Kalender Eco</strong>
+            Titik Bank Sampah/TPS 3R mengacu area Ciomas–Bogor (tautan Google Maps) dan peringatan hari lingkungan resmi.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. SCAN (AI WASTE IDENTIFICATION) ==================== -->
+    <section id="view-scan" class="page-view hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-[#173D2C]">Scan Waste — Identifikasi &amp; Daur Ulang</h1>
+          <p class="text-xs sm:text-sm text-[#55655d]">Unggah foto atau pilih sampel objek untuk melihat kategori, status recycle, dan panduan penanganan.</p>
+        </div>
+        <span class="self-start sm:self-auto text-[11px] font-bold px-3 py-1 rounded-full bg-[#e9fabc] text-[#173D2C]">Simulasi AI MVP</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Upload & Sample Picker -->
+        <div class="lg:col-span-5 pilahin-card p-5 space-y-4">
+          <div class="border-2 border-dashed border-[#4E9B69]/50 rounded-2xl p-4 bg-[#F5F4EA] text-center space-y-3">
+            <div id="scan-preview-box" class="w-full h-44 rounded-xl bg-white border border-[#e2e4d7] flex flex-col items-center justify-center overflow-hidden p-2">
+              <i data-lucide="image-plus" class="w-8 h-8 text-[#4E9B69] mb-1.5"></i>
+              <p class="text-xs font-bold text-[#173D2C]">Ambil foto atau unggah gambar sampah</p>
+              <p class="text-[11px] text-[#55655d]">Atau pilih contoh objek di bawah ini</p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <label class="btn-primary px-3.5 py-2 text-xs cursor-pointer inline-flex items-center gap-1.5">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Unggah Foto
+                <input id="scan-file-input" type="file" accept="image/*" capture="environment" onchange="handleScanUpload(event)" class="hidden" />
+              </label>
+              <button type="button" onclick="runDemoScan('botol-pet')" class="px-3 py-2 rounded-xl bg-white border border-[#d6dac9] text-xs font-bold text-[#173D2C] hover:bg-[#eef0e6]">
+                Scan Ulang Sampel
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-extrabold text-[#173D2C]">Pilih Sampel Objek Cepat:</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <button type="button" onclick="runDemoScan('botol-pet')" class="p-2.5 rounded-xl bg-[#F5F4EA] hover:bg-[#e6f4ec] border border-[#e2e4d7] text-left text-xs font-bold text-[#173D2C]">
+                🥤 Botol PET
+              </button>
+              <button type="button" onclick="runDemoScan('kardus')" class="p-2.5 rounded-xl bg-[#F5F4EA] hover:bg-[#e6f4ec] border border-[#e2e4d7] text-left text-xs font-bold text-[#173D2C]">
+                📦 Kardus Bersih
+              </button>
+              <button type="button" onclick="runDemoScan('kaleng')" class="p-2.5 rounded-xl bg-[#F5F4EA] hover:bg-[#e6f4ec] border border-[#e2e4d7] text-left text-xs font-bold text-[#173D2C]">
+                🥫 Kaleng Minuman
+              </button>
+              <button type="button" onclick="runDemoScan('botol-kaca')" class="p-2.5 rounded-xl bg-[#F5F4EA] hover:bg-[#e6f4ec] border border-[#e2e4d7] text-left text-xs font-bold text-[#173D2C]">
+                🫙 Botol Kaca
+              </button>
+              <button type="button" onclick="runDemoScan('organik')" class="p-2.5 rounded-xl bg-[#F5F4EA] hover:bg-[#e6f4ec] border border-[#e2e4d7] text-left text-xs font-bold text-[#173D2C]">
+                🍌 Kulit Buah
+              </button>
+              <button type="button" onclick="runDemoScan('residu')" class="p-2.5 rounded-xl bg-[#F5F4EA] hover:bg-[#e6f4ec] border border-[#e2e4d7] text-left text-xs font-bold text-[#173D2C]">
+                🧻 Tisu Kotor
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Identification Result + Recycle Status -->
+        <div class="lg:col-span-7 pilahin-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#eef0e6] pb-3">
+            <div>
+              <span class="text-[11px] font-bold text-[#4E9B69] uppercase">Hasil Identifikasi</span>
+              <h2 id="scan-result-title" class="text-lg sm:text-xl font-extrabold text-[#173D2C]">Botol Plastik (Anorganik)</h2>
+              <p id="scan-result-meta" class="text-xs text-[#55655d]">Material: PET · Keyakinan Model: 92% (Simulasi)</p>
+            </div>
+            <span id="scan-recycle-badge" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#e6f4ec] text-[#173D2C] border border-[#4E9B69]/40">
+              ♻️ Masih Bisa Di-Recycle
+            </span>
+          </div>
+
+          <div id="scan-recycle-box" class="p-3.5 rounded-2xl bg-[#e6f4ec]/70 border border-[#4E9B69]/30 space-y-1">
+            <div id="scan-recycle-heading" class="text-xs font-extrabold text-[#173D2C]">Status Daur Ulang: Bisa Di-Recycle (Bersihkan Dahulu)</div>
+            <p id="scan-recycle-note" class="text-xs text-[#27332D] leading-relaxed">
+              Botol PET bening yang kosong dan kering bernilai tinggi untuk didaur ulang atau dijadikan wadah guna ulang.
+            </p>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs font-extrabold text-[#173D2C]">Panduan Penanganan</div>
+            <ul id="scan-steps-list" class="space-y-1.5 text-xs text-[#55655d] list-disc pl-5">
+              <li>Kosongkan sisa cairan di dalam botol.</li>
+              <li>Bilas ringan jika ada sisa minuman manis agar tidak mengundang semut.</li>
+              <li>Pisahkan dari sampah organik dan residu kotor.</li>
+              <li>Setorkan ke titik pengumpulan terpilah atau bank sampah setempat.</li>
+            </ul>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-[#F5F4EA] border border-[#e2e4d7] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-extrabold text-[#173D2C]">Konfirmasi Tindakan Pemilahan</div>
+              <div class="text-[11px] text-[#55655d]">Dapatkan +30 XP &amp; +25 Eco Points setelah memilah sesuai panduan.</div>
+            </div>
+            <button type="button" onclick="confirmScanAction()" class="btn-primary px-4 py-2.5 text-xs shrink-0 flex items-center justify-center gap-1.5">
+              <i data-lucide="check" class="w-4 h-4"></i> Konfirmasi Aksi
+            </button>
+          </div>
+
+          <!-- Recent Scan History -->
+          <div class="space-y-2 pt-1">
+            <div class="text-xs font-extrabold text-[#173D2C]">Riwayat Scan Terbaru</div>
+            <div id="scan-history-list" class="space-y-2 max-h-44 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. CHALLENGE & TUKAR POIN ==================== -->
+    <section id="view-challenge" class="page-view hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-[#173D2C]">Challenge &amp; Penukaran Eco Points</h1>
+          <p class="text-xs sm:text-sm text-[#55655d]">Selesaikan misi harian, mingguan, dan komunitas untuk mengumpulkan XP &amp; Eco Points (EP).</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1.5 rounded-xl bg-white border border-[#e2e4d7] text-xs font-extrabold text-[#173D2C]">
+            Saldo: <span id="challenge-ep-balance" class="text-[#4E9B69]">650 EP</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Missions Grid -->
+      <div id="challenges-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Reward Redemption Section -->
+      <div class="pilahin-card p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#eef0e6] pb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-[#173D2C]">Tukar Eco Points ke Reward (Konsep Eco Fest)</h2>
+            <p class="text-xs text-[#55655d]">Setiap reward memiliki batas minimum Eco Points. Simulasi penukaran langsung tercatat pada riwayatmu.</p>
+          </div>
+          <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-[#e9fabc] text-[#173D2C]">Min. Penukaran 300 EP</span>
+        </div>
+
+        <div id="rewards-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <div class="space-y-2 pt-2">
+          <div class="text-xs font-extrabold text-[#173D2C]">Riwayat Penukaran Reward</div>
+          <div id="redemption-history-list" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. COMMUNITY ==================== -->
+    <section id="view-community" class="page-view hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-[#173D2C]">Eco Community 🌱</h1>
+          <p class="text-xs sm:text-sm text-[#55655d]">Feed aksi anggota, berita &amp; kegiatan komunitas terbaru, leaderboard mingguan, dan kampanye bersama.</p>
+        </div>
+        <span class="self-start sm:self-auto text-[11px] font-bold px-3 py-1 rounded-full bg-[#e6f4ec] text-[#173D2C]">Community-Driven</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left: Post & Community Feed -->
+        <div class="lg:col-span-7 space-y-4">
+          <form onsubmit="addCommunityPost(event)" class="pilahin-card p-4 sm:p-5 space-y-3">
+            <div class="text-xs font-extrabold text-[#173D2C]">Bagikan Aksi Pilah ke Komunitas</div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="community-post-input" type="text" required placeholder="Ceritakan aksi pilah atau reduce kamu hari ini..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#F5F4EA] border border-[#d6dac9] text-xs focus:outline-none focus:border-[#4E9B69]" />
+              <select id="community-post-tag" class="px-3 py-2.5 rounded-xl bg-[#F5F4EA] border border-[#d6dac9] text-xs font-bold text-[#173D2C]">
+                <option value="Pilah Rumah">#PilahRumah</option>
+                <option value="Zero Plastic">#ZeroPlastic</option>
+                <option value="Eco Fest">#EcoFest</option>
+              </select>
+              <button type="submit" class="btn-primary px-4 py-2.5 text-xs shrink-0">Posting</button>
+            </div>
+          </form>
+
+          <div id="community-feed-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Right: News, Leaderboard & Campaigns -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="pilahin-card p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-[#173D2C]">Berita &amp; Kegiatan Terbaru</h2>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#e9fabc] text-[#173D2C]">Terbaru</span>
+            </div>
+            <div id="community-news-list" class="space-y-2.5"></div>
+          </div>
+
+          <div class="pilahin-card p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-[#173D2C]">Leaderboard Mingguan</h2>
+              <span class="text-xs font-semibold text-[#4E9B69]">XP Partisipasi</span>
+            </div>
+            <div id="leaderboard-list" class="space-y-2"></div>
+          </div>
+
+          <div class="pilahin-card p-5 space-y-3">
+            <h2 class="text-base font-extrabold text-[#173D2C]">Kampanye Komunitas</h2>
+            <div id="community-campaigns-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. PROFILE & ECO INSIGHT ==================== -->
+    <section id="view-profile" class="page-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Edit Profile Card -->
+        <div class="lg:col-span-5 pilahin-card p-5 space-y-4">
+          <div class="flex items-center gap-3.5">
+            <div id="profile-avatar-lg" class="w-14 h-14 rounded-2xl bg-[#173D2C] text-[#C6F36B] font-extrabold text-lg flex items-center justify-center shrink-0">
+              EH
+            </div>
+            <div class="min-w-0">
+              <h1 id="profile-display-name" class="text-lg font-extrabold text-[#173D2C] truncate">Eco Hero</h1>
+              <p id="profile-display-role" class="text-xs text-[#4E9B69] font-semibold">Pegiat Gaya Hidup Berkelanjutan</p>
+              <p id="profile-display-bio" class="text-xs text-[#55655d] mt-0.5">Memilah sampah dari rumah untuk bumi yang lebih bersih.</p>
+            </div>
+          </div>
+
+          <form onsubmit="saveProfileForm(event)" class="space-y-3 pt-3 border-t border-[#eef0e6]">
+            <div>
+              <label class="block text-[11px] font-bold text-[#173D2C] mb-1">Nama Lengkap</label>
+              <input id="profile-name-input" type="text" required class="w-full px-3.5 py-2 rounded-xl bg-[#F5F4EA] border border-[#d6dac9] text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-[#173D2C] mb-1">Peran / Komunitas</label>
+              <input id="profile-role-input" type="text" class="w-full px-3.5 py-2 rounded-xl bg-[#F5F4EA] border border-[#d6dac9] text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-[#173D2C] mb-1">Bio Singkat</label>
+              <textarea id="profile-bio-input" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-[#F5F4EA] border border-[#d6dac9] text-xs"></textarea>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button type="button" onclick="resetDemoData()" class="px-3 py-2 rounded-xl bg-[#F5F4EA] hover:bg-[#e7e6d8] text-xs font-bold text-[#55655d]">
+                Reset Data Demo
+              </button>
+              <button type="submit" class="btn-primary px-4 py-2 text-xs">Simpan Profil</button>
+            </div>
+          </form>
+
+          <!-- Badges -->
+          <div class="pt-3 border-t border-[#eef0e6] space-y-2">
+            <div class="text-xs font-extrabold text-[#173D2C]">Koleksi Badge</div>
+            <div id="profile-badges-list" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Eco Insight Chart -->
+        <div class="lg:col-span-7 pilahin-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-[#173D2C]">Eco Insight — Pola Aktivitas &amp; Pemilahan</h2>
+              <p class="text-xs text-[#55655d]">Ringkasan konsistensi aktivitas mingguan dan distribusi kategori terpilah.</p>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#e9fabc] text-[#173D2C]">Insight Personal</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-3.5 rounded-2xl bg-[#F5F4EA] border border-[#e2e4d7]">
+              <div class="text-xs font-bold text-[#173D2C] mb-2">Aktivitas Mingguan (XP)</div>
+              <div class="chart-box">
+                <canvas id="weeklyInsightChart"></canvas>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#F5F4EA] border border-[#e2e4d7]">
+              <div class="text-xs font-bold text-[#173D2C] mb-2">Komposisi Kategori Scan</div>
+              <div class="chart-box">
+                <canvas id="categoryInsightChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-[#e6f4ec]/70 border border-[#4E9B69]/30 text-xs text-[#173D2C] space-y-1">
+            <div class="font-extrabold">Rekomendasi Kebiasaan Berikutnya</div>
+            <p id="profile-insight-tip" class="text-[#27332D] leading-relaxed">
+              Pertahankan streak harianmu dan prioritaskan pemilahan plastik bersih serta wadah organik agar fraksi residu di rumah makin kecil.
+            </p>
+          </div>
+
+          <!-- Empirical Research Reference & Notebook Pipeline Bridge -->
+          <div class="p-4 rounded-2xl bg-[#F5F4EA] border border-[#d6dac9] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wide text-[#4E9B69]">Landasan Riset &amp; Metodologi (Terpisah dari Data Pengguna)</span>
+                <h3 class="text-sm font-extrabold text-[#173D2C]">Insight Dataset Observasi Bogor &amp; Alur Analisis (.ipynb)</h3>
+              </div>
+              <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white border border-[#d6dac9] text-[#173D2C]">n = 9.543 Observasi</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div class="p-3 rounded-xl bg-white border border-[#e2e4d7]">
+                <div class="text-[10px] text-[#55655d]">Pilah Anorganik (Evaluasi)</div>
+                <div class="text-base font-extrabold text-[#173D2C] mt-0.5">47,7%</div>
+                <div class="text-[10px] text-[#4E9B69]">3.325 dari 6.970 observasi</div>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-[#e2e4d7]">
+                <div class="text-[10px] text-[#55655d]">Pilah Organik/Residu</div>
+                <div class="text-base font-extrabold text-[#173D2C] mt-0.5">26,2%</div>
+                <div class="text-[10px] text-amber-700">1.674 dari 6.378 observasi</div>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-[#e2e4d7]">
+                <div class="text-[10px] text-[#55655d]">Dampak Stiker Edukasi</div>
+                <div class="text-base font-extrabold text-[#4E9B69] mt-0.5">+27,4%</div>
+                <div class="text-[10px] text-[#55655d]">Anorganik: 46,5% → 73,9%</div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-white border border-[#e2e4d7]">
+              <div class="text-[11px] font-bold text-[#173D2C] mb-2">Perbandingan Tingkat Pemilahan Empiris (Tanpa Stiker vs Dengan Stiker)</div>
+              <div class="chart-box" style="height: 170px;">
+                <canvas id="researchBenchmarkChart"></canvas>
+              </div>
+            </div>
+
+            <p class="text-[11px] text-[#55655d] leading-relaxed">
+              <strong class="text-[#173D2C]">Catatan Metodologi Untuk Juri:</strong> Angka di atas berasal dari analisis dataset observasi lapangan pengelolaan sampah rumah tangga di Bogor (<em>n</em> = 9.543 baris; file Zenodo <code>anon-df_2024-04-15_V1.csv</code> yang dieksplorasi melalui Python/<code>.ipynb</code>). Dataset ini menjadi <strong>dasar perumusan masalah &amp; logika rekomendasi perilaku</strong> (seperti pentingnya pemisahan organik/residu dan penanda wadah), dan <strong>terpisah sepenuhnya</strong> dari data simulasi pengguna web maupun dataset latih AI pengenalan gambar.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Copyright Footer -->
+  <footer class="w-full max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-2 pb-24 lg:pb-6">
+    <div class="pilahin-card px-4 py-3 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#55655d]">
+      <span>© 2026 <strong class="text-[#173D2C]">PILAHIN</strong> — Prototipe Lomba Eco Competition by <strong class="text-[#173D2C]">Nico</strong>.</span>
+      <span class="text-[11px] font-semibold text-[#4E9B69]">Make Every Waste Count!</span>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Navigation Bar (5 Menus) -->
+  <nav aria-label="Navigasi Mobile" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#e2e4d7] safe-bottom">
+    <div class="grid grid-cols-5 px-1.5 py-1.5 gap-1">
+      <button type="button" data-nav="home" onclick="navigateTo('home')" class="mobile-nav-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#55655d]">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        <span>Home</span>
+      </button>
+      <button type="button" data-nav="scan" onclick="navigateTo('scan')" class="mobile-nav-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#55655d]">
+        <i data-lucide="scan-line" class="w-4 h-4"></i>
+        <span>Scan</span>
+      </button>
+      <button type="button" data-nav="challenge" onclick="navigateTo('challenge')" class="mobile-nav-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#55655d]">
+        <i data-lucide="trophy" class="w-4 h-4"></i>
+        <span>Challenge</span>
+      </button>
+      <button type="button" data-nav="community" onclick="navigateTo('community')" class="mobile-nav-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#55655d]">
+        <i data-lucide="users" class="w-4 h-4"></i>
+        <span>Community</span>
+      </button>
+      <button type="button" data-nav="profile" onclick="navigateTo('profile')" class="mobile-nav-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#55655d]">
+        <i data-lucide="user-circle" class="w-4 h-4"></i>
+        <span>Profile</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // PILAHIN STATE, DATA & INTERACTIVE LOGIC (SINGLE-FILE MVP)
+    // =========================================================================
+    const STORAGE_KEY = 'pilahin_mvp_v2_state';
+
+    const SCAN_SAMPLES = {
+      'botol-pet': {
+        key: 'Plastik',
+        title: 'Botol Plastik (Anorganik)',
+        meta: 'Material: PET · Keyakinan Model: 93% (Simulasi)',
+        recyclable: true,
+        recycleLabel: '♻️ Masih Bisa Di-Recycle',
+        recycleHeading: 'Status Daur Ulang: Bisa Di-Recycle (Bersihkan Dahulu)',
+        recycleNote: 'Botol PET bening yang kosong dan kering sangat baik untuk didaur ulang atau dipakai ulang sebagai wadah.',
+        steps: [
+          'Kosongkan sisa cairan di dalam botol.',
+          'Bilas singkat lalu tiriskan agar tidak berbau.',
+          'Pisahkan dari sampah organik dan residu kotor.',
+          'Setorkan ke bank sampah, titik pilah, atau pengepul terpercaya.'
+        ]
+      },
+      'kardus': {
+        key: 'Kertas',
+        title: 'Kardus & Kertas Bersih (Anorganik)',
+        meta: 'Material: Karton / Selulosa · Keyakinan Model: 90% (Simulasi)',
+        recyclable: true,
+        recycleLabel: '♻️ Masih Bisa Di-Recycle',
+        recycleHeading: 'Status Daur Ulang: Bisa Di-Recycle (Jaga Tetap Kering)',
+        recycleNote: 'Lipat kardus agar hemat ruang dan pastikan tidak terkena minyak atau air kotor.',
+        steps: [
+          'Lepaskan lakban atau staples besar bila memungkinkan.',
+          'Lipat kardus rata agar mudah disimpan dan diangkut.',
+          'Simpan di tempat kering terpisah dari wadah basah/organik.'
+        ]
+      },
+      'kaleng': {
+        key: 'Logam',
+        title: 'Kaleng Minuman (Anorganik)',
+        meta: 'Material: Aluminium / Kaleng · Keyakinan Model: 91% (Simulasi)',
+        recyclable: true,
+        recycleLabel: '♻️ Masih Bisa Di-Recycle',
+        recycleHeading: 'Status Daur Ulang: Bernilai Tinggi Untuk Di-Recycle',
+        recycleNote: 'Logam/aluminium dapat didaur ulang berulang kali tanpa menurunkan kualitas materialnya.',
+        steps: [
+          'Tuangkan sisa minuman hingga habis.',
+          'Bilas ringan dan pipihkan bila perlu.',
+          'Masukkan ke wadah terpilah anorganik.'
+        ]
+      },
+      'botol-kaca': {
+        key: 'Kaca',
+        title: 'Botol Kaca (Anorganik)',
+        meta: 'Material: Kaca / Glass · Keyakinan Model: 89% (Simulasi)',
+        recyclable: true,
+        recycleLabel: '♻️ Bisa Di-Recycle / Reuse',
+        recycleHeading: 'Status Daur Ulang: Dapat Di-Recycle atau Digunakan Kembali',
+        recycleNote: 'Pastikan botol kaca tidak pecah tajam saat dipindahkan agar aman ditangani.',
+        steps: [
+          'Kosongkan isi dan bilas wadah kaca.',
+          'Hindari membanting atau memecahkan botol kaca.',
+          'Pisahkan dari sampah rumah tangga umum.'
+        ]
+      },
+      'organik': {
+        key: 'Organik',
+        title: 'Sisa Makanan & Kulit Buah (Organik)',
+        meta: 'Material: Organik · Keyakinan Model: 94% (Simulasi)',
+        recyclable: false,
+        recycleLabel: '🌱 Kompos / Olah Organik',
+        recycleHeading: 'Status Penanganan: Bukan Daur Ulang Pabrik — Cocok Untuk Kompos',
+        recycleNote: 'Sisa organik sebaiknya dipisahkan ke wadah khusus atau diolah menjadi kompos/eco-enzyme.',
+        steps: [
+          'Pisahkan dari kemasan plastik, styrofoam, dan logam.',
+          'Gunakan wadah tertutup agar tidak memicu lalat atau bau.',
+          'Arahkan ke komposter rumah, biopori, atau TPS 3R organik.'
+        ]
+      },
+      'residu': {
+        key: 'Residu',
+        title: 'Tisu Kotor / Kemasan Sulit Daur Ulang (Residu)',
+        meta: 'Material: Komposit / Residu · Keyakinan Model: 87% (Simulasi)',
+        recyclable: false,
+        recycleLabel: '⚠️ Non-Recyclable (Residu)',
+        recycleHeading: 'Status Daur Ulang: Tidak Bisa Di-Recycle (Fraksi Residu)',
+        recycleNote: 'Material bercampur minyak/kotoran atau kemasan berlapis sulit didaur ulang; pisahkan agar tidak mencemari sampah layak recycle.',
+        steps: [
+          'Pastikan tidak tercampur dengan botol bersih atau kertas kering.',
+          'Bungkus rapi sebelum masuk ke kantong/wadah residu.',
+          'Kurangi pemakaiannya dengan alternatif kain lap atau wadah guna ulang.'
+        ]
+      }
+    };
+
+    const ECO_DATES = [
+      { date: '21 Feb', name: 'Hari Peduli Sampah Nasional (HPSN)', note: 'Gerakan pilah sampah & bersih lingkungan.' },
+      { date: '22 Apr', name: 'Hari Bumi Sedunia', note: 'Kurangi plastik sekali pakai & tanam hijau.' },
+      { date: '5 Jun', name: 'Hari Lingkungan Hidup Sedunia', note: 'Aksi kolektif pemulihan & gaya hidup hijau.' },
+      { date: 'Eco Fest', name: 'Kampanye PILAHIN Eco Competition', note: 'Catat aksi pilah, selesaikan misi & tukar poin.' }
+    ];
+
+    const DEFAULT_CHALLENGES = [
+      { id: 'ch-daily-1', type: 'Daily', title: 'Bawa Tumbler Sendiri', desc: 'Kurangi penggunaan botol plastik sekali pakai hari ini.', xp: 50, ep: 40, done: false },
+      { id: 'ch-daily-2', type: 'Daily', title: 'Pilah 3 Botol Plastik', desc: 'Pisahkan minimal 3 botol plastik bersih dari sampah lain.', xp: 40, ep: 35, done: false },
+      { id: 'ch-weekly-1', type: 'Weekly', title: 'Kurangi Kantong Plastik', desc: 'Gunakan tas belanja guna ulang selama pekan ini.', xp: 150, ep: 100, done: false },
+      { id: 'ch-weekly-2', type: 'Weekly', title: 'Konsisten Pilah 5 Hari', desc: 'Catat pemilahan sampah minimal 5 hari dalam seminggu.', xp: 200, ep: 130, done: false },
+      { id: 'ch-comm-1', type: 'Community', title: 'Ikut Aksi Bersih Komunitas', desc: 'Dukung kegiatan pilah bersama dan bagikan progresmu.', xp: 300, ep: 180, done: false }
+    ];
+
+    const REWARDS_CATALOG = [
+      { id: 'rew-donasi', title: 'Donasi Aksi Bersih Komunitas', minEp: 300, tag: 'Sosial & Lingkungan', desc: 'Salurkan poin untuk mendukung kegiatan bersih & pilah warga.' },
+      { id: 'rew-pulsa', title: 'Voucher Pulsa / E-Wallet (Simulasi)', minEp: 500, tag: 'Digital Reward', desc: 'Konsep reward apresiasi konsistensi tantangan Eco Fest.' },
+      { id: 'rew-bibit', title: 'Bibit Tanaman & Kompos Lokal', minEp: 600, tag: 'Green Kit', desc: 'Dukung penghijauan dan pengolahan organik di rumah.' },
+      { id: 'rew-tumbler', title: 'Tumbler / Tote Bag PILAHIN', minEp: 800, tag: 'Merchandise', desc: 'Perlengkapan guna ulang untuk kurangi sampah sekali pakai.' }
+    ];
+
+    const RECYCLE_SPOTS = [
+      { id: 'spot-1', name: 'Bank Sampah Induk & Titik Pilah Ciomas', area: 'Ciomas, Kab. Bogor · ±1,2 km', accepts: 'Plastik PET, Kardus, Logam, Kaca', hours: 'Sen–Sab · 08.00–16.00 WIB', x: 195, y: 74, mapsUrl: 'https://maps.google.com/?q=Ciomas+Bogor+Bank+Sampah' },
+      { id: 'spot-2', name: 'TPS 3R & Pusat Daur Ulang Bogor Barat', area: 'Bogor Barat · ±2,8 km', accepts: 'Anorganik Terpilah, Organik Kompos', hours: 'Sel–Min · 07.30–15.30 WIB', x: 425, y: 112, mapsUrl: 'https://maps.google.com/?q=TPS+3R+Bogor+Barat' },
+      { id: 'spot-3', name: 'Pos Drop-Off Reduce & Guna Ulang Kota Bogor', area: 'Kota Bogor · ±4,1 km', accepts: 'Kertas, Kaleng, Wadah Guna Ulang', hours: 'Setiap Hari · 09.00–17.00 WIB', x: 495, y: 168, mapsUrl: 'https://maps.google.com/?q=Bank+Sampah+Kota+Bogor' }
+    ];
+
+    const COMMUNITY_NEWS = [
+      { id: 'n1', badge: 'Eco Fest', date: 'Terbaru', title: 'Aksi Pilah Sampah Rumah Tangga & Setor Terpilah', summary: 'Warga dan peserta lomba diajak memisahkan botol plastik bersih, kertas, serta sampah organik sebelum disalurkan.' },
+      { id: 'n2', badge: 'Komunitas', date: 'Pekan Ini', title: 'Tantangan 7 Days Plastic Reduction Berjalan Aktif', summary: 'Anggota berbagi kebiasaan membawa tumbler dan tas belanja guna ulang untuk menekan kemasan sekali pakai.' },
+      { id: 'n3', badge: 'Edukasi', date: 'Tips Pilah', title: 'Kenapa Residu Perlu Dipisah Sejak dari Rumah?', summary: 'Tisu kotor dan kemasan berlapis menghambat daur ulang bila bercampur dengan fraksi plastik dan kertas bersih.' }
+    ];
+
+    const DEFAULT_NOTIFS = [
+      { id: 'notif-1', title: 'Hari Eco Dunia & Eco Fest 2026', body: 'Catat aksi pilah sampahmu, selesaikan tantangan, dan tukarkan Eco Points (mulai 300 EP).', time: 'Baru saja', unread: true },
+      { id: 'notif-2', title: 'Pengingat Jadwal Buang & Pilah', body: 'Pastikan wadah organik dan anorganik sudah terpisah sebelum jadwal pengangkutan.', time: 'Hari ini', unread: true },
+      { id: 'notif-3', title: 'Aktivitas Komunitas Terbaru', body: 'Kampanye pengurangan plastik sekali pakai sedang berlangsung di feed Community.', time: 'Minggu ini', unread: false }
+    ];
+
+    let state = {
+      activeTab: 'home',
+      userName: 'Eco Hero',
+      userEmail: 'ecohero@pilahin.id',
+      userRole: 'Pegiat Gaya Hidup Berkelanjutan',
+      userBio: 'Memilah sampah dari rumah untuk bumi yang lebih bersih.',
+      xp: 1250,
+      ep: 650,
+      scansCount: 24,
+      streak: 7,
+      currentScanKey: 'botol-pet',
+      selectedSpotId: 'spot-1',
+      categoryCounts: { Plastik: 10, Kertas: 5, Logam: 3, Kaca: 2, Organik: 3, Residu: 1 },
+      weeklyXp: [140, 180, 120, 210, 190, 220, 190],
+      challenges: JSON.parse(JSON.stringify(DEFAULT_CHALLENGES)),
+      schedules: [
+        { id: 'sc-1', title: 'Pilah botol PET & kaleng minuman', type: 'Recycle', time: 'Hari ini · 17.00 WIB', done: false },
+        { id: 'sc-2', title: 'Jadwal keluarkan sampah terpilah', type: 'Jadwal Buang', time: 'Senin · 06.30 WIB', done: false },
+        { id: 'sc-3', title: 'Siapkan tumbler & tas kain belanja', type: 'Reduce / Reuse', time: 'Besok · 07.00 WIB', done: true }
+      ],
+      scanHistory: [
+        { item: 'Botol Plastik (Anorganik)', recycleStatus: 'Bisa Di-Recycle', time: 'Hari ini' },
+        { item: 'Kulit Buah (Organik)', recycleStatus: 'Kompos / Organik', time: 'Kemarin' }
+      ],
+      redemptions: [],
+      posts: [
+        { id: 'p-1', author: 'Nadia Putri', handle: '@nadiapilah', tag: '#PilahRumah', text: 'Sudah memisahkan botol plastik bersih dan kardus kering di rumah hari ini!', likes: 14, liked: false },
+        { id: 'p-2', author: 'Raka Pratama', handle: '@rakagreen', tag: '#ZeroPlastic', text: 'Bawa tumbler sendiri ke kampus/kantor biar makin hemat gelas plastik sekali pakai.', likes: 19, liked: false }
+      ],
+      campaigns: [
+        { id: 'cmp-1', title: '7 Days Plastic Reduction', participants: 12, target: 20, joined: false },
+        { id: 'cmp-2', title: 'Setor Terpilah Akhir Pekan Eco Fest', participants: 38, target: 50, joined: false }
+      ],
+      notifications: JSON.parse(JSON.stringify(DEFAULT_NOTIFS))
+    };
+
+    let weeklyChartInstance = null;
+    let categoryChartInstance = null;
+    let researchChartInstance = null;
+
+    const RESEARCH_BENCHMARK = {
+      totalRows: 9543,
+      inorganicEval: 6970,
+      inorganicSeparated: 3325,
+      inorganicRate: 47.7,
+      residualEval: 6378,
+      residualSeparated: 1674,
+      residualRate: 26.2,
+      stickerInorganic: { no: 46.5, yes: 73.9 },
+      stickerResidual: { no: 25.9, yes: 50.8 }
+    };
+
+    function getAdaptiveBehaviorRecommendation() {
+      const entries = Object.entries(state.categoryCounts || {});
+      entries.sort((a, b) => b[1] - a[1]);
+      const topCategory = entries[0]?.[0] || 'Plastik';
+
+      if (topCategory === 'Organik' || topCategory === 'Residu') {
+        return {
+          title: 'Fokus Pisahkan Organik & Residu (Insight Riset Bogor)',
+          desc: `Kamu banyak mencatat ${topCategory}. Dalam observasi Bogor, pemilahan organik/residu baru 26,2% namun naik ke 50,8% saat wadah diberi penanda jelas.`
+        };
+      }
+      if (topCategory === 'Plastik' || topCategory === 'Kertas') {
+        return {
+          title: `Optimalkan Pemilahan ${topCategory} Bersih & Kering`,
+          desc: `Kategori terbanyakmu adalah ${topCategory}. Berdasarkan temuan riset Bogor (73,9% terpilah dengan penanda), pastikan wadah kering terpisah dari sisa makanan.`
+        };
+      }
+      return {
+        title: `Pertahankan Pemilahan ${topCategory} & Penanda Wadah`,
+        desc: 'Gunakan label/stiker sederhana pada wadah pilah di rumah untuk menjaga konsistensi seluruh anggota keluarga.'
+      };
+    }
+
+    function escapeText(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getInitials(name) {
+      const parts = String(name || 'EH').trim().split(/\s+/);
+      return ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase() || 'EH';
+    }
+
+    function getLevelInfo(xp) {
+      const level = Math.max(1, Math.floor(xp / 500) + 1);
+      const titles = ['Eco Beginner', 'Eco Explorer', 'Eco Guardian', 'Eco Champion'];
+      const title = titles[Math.min(titles.length - 1, level - 1)];
+      const currentInLevel = xp % 500;
+      const neededForNext = 500 - currentInLevel;
+      const pct = Math.min(100, Math.round((currentInLevel / 500) * 100));
+      return { level, title, neededForNext, pct };
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      const text = document.getElementById('toast-message');
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(hideToast, 3200);
+    }
+
+    function hideToast() {
+      document.getElementById('toast-banner')?.classList.add('hidden');
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          state = {
+            ...state,
+            ...parsed,
+            categoryCounts: { ...state.categoryCounts, ...(parsed.categoryCounts || {}) },
+            weeklyXp: Array.isArray(parsed.weeklyXp) && parsed.weeklyXp.length === 7 ? parsed.weeklyXp : state.weeklyXp,
+            challenges: Array.isArray(parsed.challenges) && parsed.challenges.length ? parsed.challenges : state.challenges,
+            schedules: Array.isArray(parsed.schedules) ? parsed.schedules : state.schedules,
+            scanHistory: Array.isArray(parsed.scanHistory) ? parsed.scanHistory : state.scanHistory,
+            redemptions: Array.isArray(parsed.redemptions) ? parsed.redemptions : state.redemptions,
+            posts: Array.isArray(parsed.posts) && parsed.posts.length ? parsed.posts : state.posts,
+            campaigns: Array.isArray(parsed.campaigns) && parsed.campaigns.length ? parsed.campaigns : state.campaigns,
+            notifications: Array.isArray(parsed.notifications) && parsed.notifications.length ? parsed.notifications : state.notifications
+          };
+        }
+      } catch (e) {
+        // Fallback to default state
+      }
+    }
+
+    function navigateTo(tabName) {
+      const validTabs = ['home', 'scan', 'challenge', 'community', 'profile'];
+      state.activeTab = validTabs.includes(tabName) ? tabName : 'home';
+
+      validTabs.forEach((t) => {
+        const el = document.getElementById('view-' + t);
+        if (el) el.classList.toggle('hidden', t !== state.activeTab);
+      });
+
+      document.querySelectorAll('.desktop-nav-btn').forEach((btn) => {
+        btn.classList.toggle('nav-desktop-active', btn.dataset.nav === state.activeTab);
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+        btn.classList.toggle('nav-mobile-active', btn.dataset.nav === state.activeTab);
+      });
+
+      document.getElementById('notif-panel')?.classList.add('hidden');
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      saveState();
+    }
+
+    function openGuideModal() {
+      document.getElementById('guide-modal')?.classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeGuideModal() {
+      document.getElementById('guide-modal')?.classList.add('hidden');
+    }
+
+    function openAccountModal() {
+      document.getElementById('quick-name-input').value = state.userName;
+      document.getElementById('quick-email-input').value = state.userEmail;
+      document.getElementById('account-modal')?.classList.remove('hidden');
+    }
+
+    function closeAccountModal() {
+      document.getElementById('account-modal')?.classList.add('hidden');
+    }
+
+    function signInWithGoogleDemo() {
+      state.userName = 'Eco Hero (Google)';
+      state.userEmail = 'ecohero.google@gmail.com';
+      closeAccountModal();
+      renderAll();
+      saveState();
+      showToast('Terhubung dengan akun Google demo: Eco Hero');
+    }
+
+    function continueAsGuest() {
+      state.userName = 'Tamu Eco';
+      closeAccountModal();
+      renderAll();
+      saveState();
+      showToast('Masuk sebagai Tamu Eco — semua fitur tetap aktif.');
+    }
+
+    function handleQuickAccountSave(e) {
+      e.preventDefault();
+      const nameVal = document.getElementById('quick-name-input').value.trim();
+      const emailVal = document.getElementById('quick-email-input').value.trim();
+      if (nameVal) state.userName = nameVal;
+      if (emailVal) state.userEmail = emailVal;
+      closeAccountModal();
+      renderAll();
+      saveState();
+      showToast('Informasi akun diperbarui.');
+    }
+
+    function toggleNotifPanel() {
+      const panel = document.getElementById('notif-panel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      renderNotifications();
+    }
+
+    function markAllNotifsRead() {
+      state.notifications.forEach((n) => { n.unread = false; });
+      renderNotifications();
+      saveState();
+      showToast('Semua pemberitahuan ditandai sudah dibaca.');
+    }
+
+    function renderNotifications() {
+      const unreadCount = state.notifications.filter((n) => n.unread).length;
+      const badge = document.getElementById('notif-badge');
+      if (badge) {
+        badge.textContent = String(unreadCount);
+        badge.classList.toggle('hidden', unreadCount === 0);
+      }
+
+      const listEl = document.getElementById('notif-list');
+      if (listEl) {
+        listEl.innerHTML = state.notifications.map((n) => `
+          <div class="p-2.5 rounded-xl ${n.unread ? 'bg-[#e6f4ec]/70 border border-[#4E9B69]/30' : 'bg-[#F5F4EA]'} space-y-0.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-[#173D2C]">${escapeText(n.title)}</span>
+              <span class="text-[10px] text-[#55655d]">${escapeText(n.time)}</span>
+            </div>
+            <p class="text-[11px] text-[#27332D] leading-snug">${escapeText(n.body)}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderHome() {
+      const initials = getInitials(state.userName);
+      document.getElementById('header-avatar-badge').textContent = initials;
+      document.getElementById('header-user-name').textContent = state.userName;
+      document.getElementById('home-greeting').textContent = `Halo, ${state.userName}! 👋`;
+
+      const lvl = getLevelInfo(state.xp);
+      document.getElementById('stat-xp').textContent = `${state.xp.toLocaleString('id-ID')} XP`;
+      document.getElementById('stat-level-sub').textContent = `Level ${lvl.level} · ${lvl.title}`;
+      document.getElementById('stat-ep').textContent = `${state.ep.toLocaleString('id-ID')} EP`;
+      document.getElementById('stat-scans').textContent = String(state.scansCount);
+      document.getElementById('stat-streak').textContent = `${state.streak} hari`;
+      document.getElementById('level-progress-label').textContent = `${lvl.neededForNext} XP lagi menuju Level ${lvl.level + 1}`;
+      document.getElementById('level-progress-pct').textContent = `${lvl.pct}%`;
+      document.getElementById('level-progress-bar').style.width = `${lvl.pct}%`;
+
+      const adaptiveReco = getAdaptiveBehaviorRecommendation();
+      const homeRecoTitleEl = document.getElementById('home-reco-title');
+      const homeRecoDescEl = document.getElementById('home-reco-desc');
+      if (homeRecoTitleEl) homeRecoTitleEl.textContent = adaptiveReco.title;
+      if (homeRecoDescEl) homeRecoDescEl.textContent = adaptiveReco.desc;
+
+      const dailyCh = state.challenges.find((c) => c.id === 'ch-daily-1');
+      const dailyBtn = document.getElementById('home-daily-btn');
+      if (dailyBtn && dailyCh) {
+        dailyBtn.disabled = dailyCh.done;
+        dailyBtn.classList.toggle('opacity-60', dailyCh.done);
+        dailyBtn.innerHTML = dailyCh.done
+          ? '<i data-lucide="check-check" class="w-4 h-4"></i> Selesai Hari Ini'
+          : '<i data-lucide="check-circle-2" class="w-4 h-4"></i> Konfirmasi Selesai';
+      }
+
+      // Eco Calendar
+      const calEl = document.getElementById('eco-calendar-list');
+      if (calEl) {
+        calEl.innerHTML = ECO_DATES.map((ev) => `
+          <div class="p-2.5 rounded-xl bg-[#F5F4EA] border border-[#e2e4d7] flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-[#173D2C]">${escapeText(ev.name)}</div>
+              <div class="text-[11px] text-[#55655d]">${escapeText(ev.note)}</div>
+            </div>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white border border-[#d6dac9] text-[#173D2C] shrink-0">${escapeText(ev.date)}</span>
+          </div>
+        `).join('');
+      }
+
+      // Schedule & Activity Log
+      const schedEl = document.getElementById('schedule-log-list');
+      if (schedEl) {
+        schedEl.innerHTML = state.schedules.length
+          ? state.schedules.map((sc) => `
+            <div class="p-2.5 rounded-xl bg-[#F5F4EA] border border-[#e2e4d7] flex items-center justify-between gap-2">
+              <button type="button" onclick="toggleScheduleDone('${sc.id}')" class="flex items-center gap-2.5 text-left min-w-0 flex-1">
+                <span class="w-5 h-5 rounded-lg flex items-center justify-center shrink-0 ${sc.done ? 'bg-[#4E9B69] text-white' : 'bg-white border border-[#c6cbc0] text-transparent'}">✓</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-[#173D2C] truncate ${sc.done ? 'line-through opacity-60' : ''}">${escapeText(sc.title)}</div>
+                  <div class="text-[10px] text-[#55655d]">${escapeText(sc.type)} · ${escapeText(sc.time)}</div>
+                </div>
+              </button>
+              <button type="button" onclick="deleteScheduleItem('${sc.id}')" class="text-xs text-[#55655d] hover:text-red-600 px-1.5" title="Hapus">✕</button>
+            </div>
+          `).join('')
+          : '<div class="text-xs text-[#55655d] py-3 text-center">Belum ada jadwal pilah/recycle. Tambahkan di atas.</div>';
+      }
+
+      // Map Pins & Spots List
+      const pinsEl = document.getElementById('map-spot-pins');
+      const spotsEl = document.getElementById('recycle-spots-list');
+      const activeSpot = RECYCLE_SPOTS.find((s) => s.id === state.selectedSpotId) || RECYCLE_SPOTS[0];
+      document.getElementById('selected-spot-badge').textContent = activeSpot.name.split(' ')[0] + ' · Terpilih';
+
+      if (pinsEl) {
+        pinsEl.innerHTML = RECYCLE_SPOTS.map((sp, idx) => {
+          const selected = sp.id === activeSpot.id;
+          return `
+            <g transform="translate(${sp.x}, ${sp.y})" onclick="selectRecycleSpot('${sp.id}')" style="cursor:pointer">
+              <circle r="${selected ? 15 : 11}" fill="${selected ? '#173D2C' : '#4E9B69'}" stroke="#ffffff" stroke-width="2.5" />
+              <text y="4" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800">${idx + 1}</text>
+              <text y="24" text-anchor="middle" fill="#173D2C" font-size="9" font-weight="700">Titik ${idx + 1}</text>
+            </g>
+          `;
+        }).join('');
+      }
+
+      if (spotsEl) {
+        spotsEl.innerHTML = RECYCLE_SPOTS.map((sp, idx) => {
+          const selected = sp.id === activeSpot.id;
+          return `
+            <div onclick="selectRecycleSpot('${sp.id}')" class="p-2.5 rounded-xl border cursor-pointer transition flex items-start justify-between gap-2 ${selected ? 'bg-[#e6f4ec] border-[#4E9B69]' : 'bg-[#F5F4EA] border-[#e2e4d7] hover:border-[#4E9B69]/50'}">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-[#173D2C]">${idx + 1}. ${escapeText(sp.name)}</div>
+                <div class="text-[11px] text-[#55655d]">${escapeText(sp.area)} · ${escapeText(sp.hours)}</div>
+                <div class="text-[10px] font-semibold text-[#173D2C] mt-0.5">Terima: ${escapeText(sp.accepts)}</div>
+              </div>
+              <a href="${sp.mapsUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-2.5 py-1.5 rounded-lg bg-white border border-[#d6dac9] text-[10px] font-bold text-[#173D2C] hover:bg-[#173D2C] hover:text-white shrink-0 transition">
+                Maps ↗
+              </a>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function selectRecycleSpot(spotId) {
+      state.selectedSpotId = spotId;
+      renderHome();
+      saveState();
+    }
+
+    function addScheduleLog(e) {
+      e.preventDefault();
+      const titleInput = document.getElementById('sched-title');
+      const typeInput = document.getElementById('sched-type');
+      const timeInput = document.getElementById('sched-time');
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      state.schedules.unshift({
+        id: 'sc-' + Date.now(),
+        title,
+        type: typeInput.value,
+        time: timeInput.value.trim() || 'Terjadwal',
+        done: false
+      });
+
+      titleInput.value = '';
+      renderHome();
+      saveState();
+      showToast('Jadwal & pengingat kegiatan pilah ditambahkan.');
+    }
+
+    function toggleScheduleDone(id) {
+      const item = state.schedules.find((s) => s.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      if (item.done) {
+        state.xp += 15;
+        state.ep += 10;
+        state.weeklyXp[6] += 15;
+        showToast('Kegiatan tercatat selesai! +15 XP & +10 EP.');
+      }
+      renderAll();
+      saveState();
+    }
+
+    function deleteScheduleItem(id) {
+      state.schedules = state.schedules.filter((s) => s.id !== id);
+      renderHome();
+      saveState();
+    }
+
+    function runDemoScan(sampleKey) {
+      const sample = SCAN_SAMPLES[sampleKey] || SCAN_SAMPLES['botol-pet'];
+      state.currentScanKey = sampleKey;
+
+      document.getElementById('scan-result-title').textContent = sample.title;
+      document.getElementById('scan-result-meta').textContent = sample.meta;
+
+      const badge = document.getElementById('scan-recycle-badge');
+      const box = document.getElementById('scan-recycle-box');
+      const heading = document.getElementById('scan-recycle-heading');
+      const note = document.getElementById('scan-recycle-note');
+
+      badge.textContent = sample.recycleLabel;
+      heading.textContent = sample.recycleHeading;
+      note.textContent = sample.recycleNote;
+
+      if (sample.recyclable) {
+        badge.className = 'px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#e6f4ec] text-[#173D2C] border border-[#4E9B69]/40';
+        box.className = 'p-3.5 rounded-2xl bg-[#e6f4ec]/70 border border-[#4E9B69]/30 space-y-1';
+      } else {
+        badge.className = 'px-3 py-1.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300';
+        box.className = 'p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-1';
+      }
+
+      document.getElementById('scan-steps-list').innerHTML = sample.steps
+        .map((st) => `<li>${escapeText(st)}</li>`)
+        .join('');
+
+      saveState();
+    }
+
+    function handleScanUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const box = document.getElementById('scan-preview-box');
+        if (box && ev.target?.result) {
+          box.innerHTML = `<img src="${ev.target.result}" alt="Preview foto sampah" class="w-full h-full object-cover rounded-lg" />`;
+        }
+        const keys = Object.keys(SCAN_SAMPLES);
+        const picked = keys[file.name.length % keys.length];
+        runDemoScan(picked);
+        showToast(`Foto "${file.name}" diproses (simulasi MVP).`);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function confirmScanAction() {
+      const sample = SCAN_SAMPLES[state.currentScanKey] || SCAN_SAMPLES['botol-pet'];
+      state.scansCount += 1;
+      state.xp += 30;
+      state.ep += 25;
+      state.weeklyXp[6] += 30;
+      if (state.categoryCounts[sample.key] !== undefined) {
+        state.categoryCounts[sample.key] += 1;
+      }
+      state.scanHistory.unshift({
+        item: sample.title,
+        recycleStatus: sample.recyclable ? 'Bisa Di-Recycle' : sample.key === 'Organik' ? 'Organik / Kompos' : 'Residu',
+        time: 'Baru saja'
+      });
+      state.scanHistory = state.scanHistory.slice(0, 8);
+      renderAll();
+      saveState();
+      showToast('Aksi pemilahan dikonfirmasi! +30 XP & +25 Eco Points.');
+    }
+
+    function renderScanHistory() {
+      const el = document.getElementById('scan-history-list');
+      if (!el) return;
+      el.innerHTML = state.scanHistory.map((h) => `
+        <div class="p-2.5 rounded-xl bg-[#F5F4EA] border border-[#e2e4d7] flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <span class="font-bold text-[#173D2C]">${escapeText(h.item)}</span>
+            <span class="text-[11px] text-[#55655d] ml-1.5">· ${escapeText(h.recycleStatus)}</span>
+          </div>
+          <span class="text-[10px] text-[#55655d] shrink-0">${escapeText(h.time)}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderChallengesAndRewards() {
+      document.getElementById('challenge-ep-balance').textContent = `${state.ep.toLocaleString('id-ID')} EP`;
+
+      const chEl = document.getElementById('challenges-list');
+      if (chEl) {
+        chEl.innerHTML = state.challenges.map((c) => `
+          <div class="pilahin-card p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#e6f4ec] text-[#173D2C] uppercase">${escapeText(c.type)}</span>
+                <span class="text-xs font-extrabold text-[#4E9B69]">+${c.xp} XP · +${c.ep} EP</span>
+              </div>
+              <h3 class="text-sm font-extrabold text-[#173D2C]">${escapeText(c.title)}</h3>
+              <p class="text-xs text-[#55655d] leading-relaxed">${escapeText(c.desc)}</p>
+            </div>
+            <button type="button" ${c.done ? 'disabled' : ''} onclick="completeChallenge('${c.id}')" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold transition ${c.done ? 'bg-[#eef0e6] text-[#55655d] cursor-default' : 'btn-primary'}">
+              ${c.done ? '✓ Tantangan Selesai' : 'Konfirmasi Selesai'}
+            </button>
+          </div>
+        `).join('');
+      }
+
+      const rewEl = document.getElementById('rewards-list');
+      if (rewEl) {
+        rewEl.innerHTML = REWARDS_CATALOG.map((r) => {
+          const canRedeem = state.ep >= r.minEp;
+          return `
+            <div class="p-4 rounded-2xl bg-[#F5F4EA] border border-[#e2e4d7] flex flex-col justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[#173D2C]">${escapeText(r.tag)}</span>
+                  <span class="text-xs font-extrabold text-[#173D2C]">Min. ${r.minEp} EP</span>
+                </div>
+                <h3 class="text-sm font-extrabold text-[#173D2C]">${escapeText(r.title)}</h3>
+                <p class="text-[11px] text-[#55655d] leading-relaxed">${escapeText(r.desc)}</p>
+              </div>
+              <button type="button" ${canRedeem ? '' : 'disabled'} onclick="redeemReward('${r.id}')" class="w-full py-2 px-3 rounded-xl text-xs font-extrabold transition ${canRedeem ? 'btn-lime' : 'bg-[#e2e4d7] text-[#78867f] cursor-not-allowed'}">
+                ${canRedeem ? `Tukarkan (${r.minEp} EP)` : `Butuh ${r.minEp} EP`}
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const histEl = document.getElementById('redemption-history-list');
+      if (histEl) {
+        histEl.innerHTML = state.redemptions.length
+          ? state.redemptions.map((rd) => `
+            <div class="p-2.5 rounded-xl bg-[#F5F4EA] border border-[#e2e4d7] flex items-center justify-between gap-2">
+              <span class="font-bold text-[#173D2C]">${escapeText(rd.title)}</span>
+              <span class="text-[11px] font-bold text-[#4E9B69]">-${rd.cost} EP · ${escapeText(rd.time)}</span>
+            </div>
+          `).join('')
+          : '<div class="text-xs text-[#55655d]">Belum ada penukaran reward. Kumpulkan minimal 300 EP untuk menukar reward pertama.</div>';
+      }
+    }
+
+    function completeChallenge(id) {
+      const ch = state.challenges.find((item) => item.id === id);
+      if (!ch || ch.done) return;
+      ch.done = true;
+      state.xp += ch.xp;
+      state.ep += ch.ep;
+      state.weeklyXp[6] += ch.xp;
+      renderAll();
+      saveState();
+      showToast(`Tantangan "${ch.title}" selesai! +${ch.xp} XP & +${ch.ep} EP.`);
+    }
+
+    function redeemReward(rewardId) {
+      const rew = REWARDS_CATALOG.find((r) => r.id === rewardId);
+      if (!rew) return;
+      if (state.ep < rew.minEp) {
+        showToast(`Eco Points belum cukup. Minimum penukaran ${rew.minEp} EP.`);
+        return;
+      }
+      state.ep -= rew.minEp;
+      state.redemptions.unshift({
+        title: rew.title,
+        cost: rew.minEp,
+        time: 'Baru saja'
+      });
+      renderAll();
+      saveState();
+      showToast(`Berhasil menukar ${rew.minEp} EP untuk "${rew.title}" (simulasi MVP).`);
+    }
+
+    function renderCommunity() {
+      const feedEl = document.getElementById('community-feed-list');
+      if (feedEl) {
+        feedEl.innerHTML = state.posts.map((p) => `
+          <div class="pilahin-card p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-extrabold text-[#173D2C]">${escapeText(p.author)}</span>
+                <span class="text-[11px] text-[#55655d] ml-1">${escapeText(p.handle)}</span>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#e6f4ec] text-[#173D2C]">${escapeText(p.tag)}</span>
+            </div>
+            <p class="text-xs text-[#27332D] leading-relaxed">${escapeText(p.text)}</p>
+            <div class="pt-1">
+              <button type="button" onclick="togglePostLike('${p.id}')" class="px-3 py-1 rounded-xl text-xs font-bold transition ${p.liked ? 'bg-[#e9fabc] text-[#173D2C]' : 'bg-[#F5F4EA] text-[#55655d] hover:text-[#173D2C]'}">
+                ♥ ${p.likes} Dukung
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const newsEl = document.getElementById('community-news-list');
+      if (newsEl) {
+        newsEl.innerHTML = COMMUNITY_NEWS.map((n) => `
+          <div class="p-3 rounded-2xl bg-[#F5F4EA] border border-[#e2e4d7] space-y-1">
+            <div class="flex items-center justify-between text-[10px] font-bold">
+              <span class="px-2 py-0.5 rounded-full bg-[#e6f4ec] text-[#173D2C]">${escapeText(n.badge)}</span>
+              <span class="text-[#55655d]">${escapeText(n.date)}</span>
+            </div>
+            <div class="text-xs font-extrabold text-[#173D2C]">${escapeText(n.title)}</div>
+            <p class="text-[11px] text-[#55655d] leading-relaxed">${escapeText(n.summary)}</p>
+          </div>
+        `).join('');
+      }
+
+      const lbData = [
+        { name: 'Nadia Putri', xp: 1640 },
+        { name: state.userName, xp: state.xp },
+        { name: 'Raka Pratama', xp: 1120 },
+        { name: 'Salsa Kirana', xp: 940 }
+      ].sort((a, b) => b.xp - a.xp);
+
+      const lbEl = document.getElementById('leaderboard-list');
+      if (lbEl) {
+        lbEl.innerHTML = lbData.map((row, i) => `
+          <div class="p-2.5 rounded-xl bg-[#F5F4EA] flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2 font-bold text-[#173D2C]">
+              <span class="w-5 h-5 rounded-full ${i === 0 ? 'bg-[#C6F36B]' : 'bg-white'} flex items-center justify-center text-[11px] font-extrabold">${i + 1}</span>
+              <span>${escapeText(row.name)}</span>
+            </div>
+            <span class="font-extrabold text-[#4E9B69]">${row.xp.toLocaleString('id-ID')} XP</span>
+          </div>
+        `).join('');
+      }
+
+      const cmpEl = document.getElementById('community-campaigns-list');
+      if (cmpEl) {
+        cmpEl.innerHTML = state.campaigns.map((c) => {
+          const pct = Math.min(100, Math.round((c.participants / c.target) * 100));
+          return `
+            <div class="p-3.5 rounded-2xl bg-[#F5F4EA] border border-[#e2e4d7] space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-[#173D2C]">${escapeText(c.title)}</span>
+                <button type="button" onclick="joinCampaign('${c.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${c.joined ? 'bg-[#4E9B69] text-white' : 'bg-[#173D2C] text-white'}">
+                  ${c.joined ? 'Bergabung' : 'Ikut'}
+                </button>
+              </div>
+              <div class="w-full h-2 rounded-full bg-white overflow-hidden">
+                <div class="h-full bg-[#4E9B69]" style="width:${pct}%"></div>
+              </div>
+              <div class="text-[11px] text-[#55655d]">${c.participants} dari ${c.target} anggota (${pct}%)</div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function addCommunityPost(e) {
+      e.preventDefault();
+      const input = document.getElementById('community-post-input');
+      const tagSel = document.getElementById('community-post-tag');
+      const text = input.value.trim();
+      if (!text) return;
+
+      state.posts.unshift({
+        id: 'p-' + Date.now(),
+        author: state.userName,
+        handle: '@' + state.userName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) || '@ecohero',
+        tag: tagSel.value,
+        text,
+        likes: 1,
+        liked: true
+      });
+      state.xp += 15;
+      state.ep += 10;
+      input.value = '';
+      renderAll();
+      saveState();
+      showToast('Aksi dibagikan ke Community! +15 XP & +10 EP.');
+    }
+
+    function togglePostLike(id) {
+      const post = state.posts.find((p) => p.id === id);
+      if (!post) return;
+      post.liked = !post.liked;
+      post.likes += post.liked ? 1 : -1;
+      renderCommunity();
+      saveState();
+    }
+
+    function joinCampaign(id) {
+      const cmp = state.campaigns.find((c) => c.id === id);
+      if (!cmp) return;
+      if (!cmp.joined) {
+        cmp.joined = true;
+        cmp.participants += 1;
+        state.xp += 25;
+        state.ep += 20;
+        showToast(`Bergabung dengan kampanye "${cmp.title}"! +25 XP & +20 EP.`);
+      } else {
+        showToast('Kamu sudah tergabung di kampanye ini.');
+      }
+      renderAll();
+      saveState();
+    }
+
+    function renderProfileAndInsights() {
+      document.getElementById('profile-avatar-lg').textContent = getInitials(state.userName);
+      document.getElementById('profile-display-name').textContent = state.userName;
+      document.getElementById('profile-display-role').textContent = state.userRole;
+      document.getElementById('profile-display-bio').textContent = state.userBio;
+
+      document.getElementById('profile-name-input').value = state.userName;
+      document.getElementById('profile-role-input').value = state.userRole;
+      document.getElementById('profile-bio-input').value = state.userBio;
+
+      const badges = [
+        { name: 'Plastic Fighter', unlocked: state.scansCount >= 10 },
+        { name: 'Waste Warrior', unlocked: state.streak >= 5 },
+        { name: 'Community Hero', unlocked: state.xp >= 1200 },
+        { name: 'Eco Fest Explorer', unlocked: true }
+      ];
+
+      document.getElementById('profile-badges-list').innerHTML = badges.map((b) => `
+        <span class="px-3 py-1.5 rounded-xl text-xs font-bold border ${b.unlocked ? 'bg-[#e9fabc] text-[#173D2C] border-[#4E9B69]/40' : 'bg-[#F5F4EA] text-[#78867f] border-[#e2e4d7]'}">
+          ${b.unlocked ? '🏅' : '🔒'} ${escapeText(b.name)}
+        </span>
+      `).join('');
+
+      const adaptiveTip = getAdaptiveBehaviorRecommendation();
+      const profileTipEl = document.getElementById('profile-insight-tip');
+      if (profileTipEl) {
+        profileTipEl.textContent = `${adaptiveTip.title}: ${adaptiveTip.desc}`;
+      }
+
+      renderCharts();
+    }
+
+    function saveProfileForm(e) {
+      e.preventDefault();
+      state.userName = document.getElementById('profile-name-input').value.trim() || state.userName;
+      state.userRole = document.getElementById('profile-role-input').value.trim() || state.userRole;
+      state.userBio = document.getElementById('profile-bio-input').value.trim() || state.userBio;
+      renderAll();
+      saveState();
+      showToast('Profil berhasil disimpan.');
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      window.location.reload();
+    }
+
+    function renderCharts() {
+      if (!window.Chart) return;
+
+      const weeklyCtx = document.getElementById('weeklyInsightChart')?.getContext('2d');
+      if (weeklyCtx) {
+        if (weeklyChartInstance) weeklyChartInstance.destroy();
+        weeklyChartInstance = new Chart(weeklyCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
+            datasets: [{
+              label: 'XP',
+              data: state.weeklyXp,
+              backgroundColor: '#4E9B69',
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+
+      const catCtx = document.getElementById('categoryInsightChart')?.getContext('2d');
+      if (catCtx) {
+        if (categoryChartInstance) categoryChartInstance.destroy();
+        const labels = Object.keys(state.categoryCounts);
+        const vals = Object.values(state.categoryCounts);
+        categoryChartInstance = new Chart(catCtx, {
+          type: 'doughnut',
+          data: {
+            labels,
+            datasets: [{
+              data: vals,
+              backgroundColor: ['#173D2C', '#4E9B69', '#C6F36B', '#2b7a78', '#8ab17d', '#9aa5a0'],
+              borderWidth: 1
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }
+          }
+        });
+      }
+
+      const researchCtx = document.getElementById('researchBenchmarkChart')?.getContext('2d');
+      if (researchCtx) {
+        if (researchChartInstance) researchChartInstance.destroy();
+        researchChartInstance = new Chart(researchCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Anorganik Terpilah (%)', 'Organik/Residu Terpilah (%)'],
+            datasets: [
+              {
+                label: 'Tanpa Stiker Penanda',
+                data: [RESEARCH_BENCHMARK.stickerInorganic.no, RESEARCH_BENCHMARK.stickerResidual.no],
+                backgroundColor: '#9aa5a0',
+                borderRadius: 6
+              },
+              {
+                label: 'Dengan Stiker Penanda',
+                data: [RESEARCH_BENCHMARK.stickerInorganic.yes, RESEARCH_BENCHMARK.stickerResidual.yes],
+                backgroundColor: '#173D2C',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }
+            },
+            scales: {
+              y: { beginAtZero: true, max: 100 }
+            }
+          }
+        });
+      }
+    }
+
+    function renderAll() {
+      renderHome();
+      renderScanHistory();
+      renderChallengesAndRewards();
+      renderCommunity();
+      renderProfileAndInsights();
+      renderNotifications();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      runDemoScan(state.currentScanKey || 'botol-pet');
+      navigateTo(state.activeTab || 'home');
+    });
+  </script>
+</body>
+</html>
