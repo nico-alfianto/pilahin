@@ -6,7 +6,7 @@
 
 ## 🔗 Tautan Penting Proyek
 
-* **Live Demo (GitHub Pages):** [Lihat Demo](https://nico-alfianto.github.io/PILAHIN) 
+* **Live Demo (GitHub Pages):** [Lihat Demo](https://nico-alfianto.github.io/pilahin/) 
 
 * **Google Colab Notebook (`.ipynb` — Analisis Riset & Eksplorasi):** [Buka Notebook di Google Colab](https://colab.research.google.com/drive/1IJavnUF4DIyovCEkNr1cyPR3L54axBQ5?usp=drive_link)
 
